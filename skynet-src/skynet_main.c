@@ -94,6 +94,7 @@ static const char * load_config = "\
 	local current_path = [[.]]..sep\n\
 	local function include(filename)\n\
 		local last_path = current_path\n\
+		print('1', current_path) \n\
 		local path, name = filename:match([[(.*]]..sep..[[)(.*)$]])\n\
 		if path then\n\
 			if path:sub(1,1) == sep then	-- root\n\
@@ -107,7 +108,8 @@ static const char * load_config = "\
 		local f = assert(io.open(current_path .. name))\n\
 		local code = assert(f:read [[*a]])\n\
 		code = string.gsub(code, [[%$([%w_%d]+)]], getenv)\n\
-		code = string.gsub(code, [[@/]], current_path:gsub([[\\]], [[\\\\]]))\n\
+		local cur_path = current_path:gsub([[\\]], [[\\\\]])\n\
+		code = string.gsub(code, [[@/]], cur_path)\n\
 		f:close()\n\
 		assert(load(code,[[@]]..filename,[[t]],result))()\n\
 		current_path = last_path\n\
