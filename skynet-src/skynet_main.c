@@ -94,7 +94,6 @@ static const char * load_config = "\
 	local current_path = [[.]]..sep\n\
 	local function include(filename)\n\
 		local last_path = current_path\n\
-		print('1', current_path) \n\
 		local path, name = filename:match([[(.*]]..sep..[[)(.*)$]])\n\
 		if path then\n\
 			if path:sub(1,1) == sep then	-- root\n\
