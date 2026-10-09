@@ -5,6 +5,7 @@ RANLIB = x86_64-w64-mingw32-ranlib
 
 LUA_CLIB_PATH ?= luaclib
 CSERVICE_PATH ?= cservice
+RS232_CLIB_PATH ?= luaclib/rs232
 SKYNET_BUILD_PATH ?= .
 COMPAT_MINGW_DIR = 3rd/compat-mingw
 
@@ -42,6 +43,13 @@ COMPAT_LIB = $(COMPAT_MINGW_DIR)/libcompat.a
 CSERVICE = snlua logger gate harbor
 
 LUA_CLIB = skynet client bson md5 sproto lpeg
+
+LUA_EX_CLIB = \
+  lfs cjson iconv \
+  rs232/core \
+  lcurl zlib lsocket \
+  lcrypt \
+  \
 
 LUA_CLIB_SKYNET = \
   lua-skynet.c lua-seri.c \
@@ -98,7 +106,10 @@ all : core_libs modules tools
 
 core_libs: $(LUA_STATICLIB) $(LUA_DLL) $(SKYNET_DLL)
 
-modules: core_libs $(foreach v, $(CSERVICE), $(CSERVICE_PATH)/$(v).so) $(foreach v, $(LUA_CLIB), $(LUA_CLIB_PATH)/$(v).so)
+modules: core_libs \
+	$(foreach v, $(CSERVICE), $(CSERVICE_PATH)/$(v).so) \
+	$(foreach v, $(LUA_CLIB), $(LUA_CLIB_PATH)/$(v).so) \
+	$(foreach v, $(LUA_EX_CLIB), $(LUA_CLIB_PATH)/$(v).so)
 
 tools: core_libs $(LUA_DIR)/lua.exe $(LUA_DIR)/luac.exe $(SKYNET_BUILD_PATH)/skynet.exe
 
@@ -121,6 +132,9 @@ $(LUA_CLIB_PATH) :
 
 $(CSERVICE_PATH) :
 	mkdir $(CSERVICE_PATH)
+
+$(RS232_CLIB_PATH):
+	mkdir $(RS232_CLIB_PATH)
 
 define CSERVICE_TEMP
   $$(CSERVICE_PATH)/$(1).so : service-src/service_$(1).c $$(LUA_DLL) $$(SKYNET_DLL) | $$(CSERVICE_PATH)
@@ -148,12 +162,31 @@ $(LUA_CLIB_PATH)/sproto.so : lualib-src/sproto/sproto.c lualib-src/sproto/lsprot
 $(LUA_CLIB_PATH)/lpeg.so : 3rd/lpeg/lpcap.c 3rd/lpeg/lpcode.c 3rd/lpeg/lpprint.c 3rd/lpeg/lptree.c 3rd/lpeg/lpvm.c 3rd/lpeg/lpcset.c $(LUA_DLL) | $(LUA_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/lpeg $^ -o $@ $(LUA_LIBS) $(SKYNET_LIBS)
 
+$(LUA_CLIB_PATH)/lfs.so : 3rd/luafilesystem/src/lfs.c $(LUA_DLL) | $(LUA_CLIB_PATH)
+	$(SHARED_BUILD) -I3rd/luafilesystem/src $^ -o $@ $(LUA_LIBS) $(SKYNET_LIBS)
+
+$(LUA_CLIB_PATH)/cjson.so : 3rd/cjson/fpconv.c 3rd/cjson/lua_cjson.c 3rd/cjson/strbuf.c $(LUA_DLL) | $(LUA_CLIB_PATH)
+	$(SHARED_BUILD) -I3rd/cjson $^ -o $@ $(LUA_LIBS) $(SKYNET_LIBS)
+
+$(LUA_CLIB_PATH)/iconv.so : 3rd/iconv/luaiconv.c $(LUA_DLL) | $(LUA_CLIB_PATH)
+	$(SHARED_BUILD) -I3rd/iconv $^ -o $@ $(ICONV_LIBS) $(LUA_LIBS) $(SKYNET_LIBS)
+
+$(LUA_CLIB_PATH)/rs232/core.so : 3rd/librs232/src/rs232.c 3rd/librs232/src/rs232_posix.c 3rd/librs232/bindings/lua/luars232.c $(LUA_DLL) | $(RS232_CLIB_PATH)
+	$(SHARED_BUILD) -I3rd/librs232/include $^ -o $@  $(LUA_LIBS) $(SKYNET_LIBS)
+
+$(LUA_CLIB_PATH)/zlib.so : 3rd/lua-zlib/lua_zlib.c $(LUA_DLL) | $(LUA_CLIB_PATH)
+	$(SHARED_BUILD) -I3rd/lua-zlib $^ -o $@  -lz  $(LUA_LIBS) $(SKYNET_LIBS)
+
+$(LUA_CLIB_PATH)/lsocket.so : 3rd/lsocket/lsocket.c $(LUA_DLL) | $(LUA_CLIB_PATH)
+	$(SHARED_BUILD) -I3rd/lsocket $^ -o $@ $(LUA_LIBS) $(SKYNET_LIBS)
+
 .PHONY: clean cleanall core_libs modules tools
 
 clean :
 	rm -f $(SKYNET_BUILD_PATH)/*.exe $(SKYNET_BUILD_PATH)/*.dll $(SKYNET_BUILD_PATH)/*.a
 	rm -f $(COMPAT_LIB) $(COMPAT_MINGW_DIR)/*.o
 	rm -f $(CSERVICE_PATH)/*.so $(LUA_CLIB_PATH)/*.so
+	rm -f $(RS232_CLIB_PATH)/*.so
 	rm -f $(LUA_DIR)/*.a
 
 cleanall: clean
