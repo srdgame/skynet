@@ -210,6 +210,7 @@ LUA_CLIB_MQTT_MOSQ = \
 	lib/socks_mosq.c \
 	lib/srv_mosq.c \
 	lib/thread_mosq.c \
+	lib/strings_mosq.c \
 	lib/time_mosq.c \
 	lib/tls_mosq.c \
 	lib/utf8_mosq.c \
@@ -227,7 +228,6 @@ LUA_CLIB_MOSQ_INCLUDES = \
 
 $(LUA_CLIB_PATH)/mosquitto.so : $(addprefix 3rd/lua-mosquitto/deps/mosquitto/,$(LUA_CLIB_MQTT_MOSQ)) $(addprefix 3rd/lua-mosquitto/,$(LUA_CLIB_MOSQ)) | $(LUA_CLIB_PATH)
 	$(CC) $(CFLAGS) $(SHARED) $^ -o $@ $(LUA_CLIB_MOSQ_INCLUDES) -DVERSION=\"1.4.12\" -DWITH_TLS -DWITH_TLS_PSK -lssl -lcrypto
-
 
 LUA_CLIB_LCURL = \
 	src/l52util.c \
