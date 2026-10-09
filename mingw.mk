@@ -81,19 +81,8 @@ LUA_EX_CLIB = \
   lfs cjson iconv \
   rs232/core mosquitto \
   lcurl zlib lsocket \
-  lcrypt qpack luevent \
+  lcrypt qpack \
   \
-
-ICONV_LIBS :=
-ifeq ($(PLAT),openwrt)
-	ICONV_LIBS := -Bstatic -l:libiconv.a -L$(STAGING_DIR)/usr/lib/libiconv-full-full/lib -I$(STAGING_DIR)/usr/lib/libiconv-full-full/include
-else
-ifeq ($(PLAT),android)
-	ICONV_LIBS := -liconv
-else
-	LUA_EX_CLIB += enet libmodbus
-endif
-endif
 
 LUA_CLIB_SKYNET = \
   lua-skynet.c lua-seri.c \
@@ -186,9 +175,6 @@ $(LUA_CLIB_PATH)/cjson.so : 3rd/cjson/fpconv.c 3rd/cjson/lua_cjson.c 3rd/cjson/s
 $(LUA_CLIB_PATH)/iconv.so : 3rd/iconv/luaiconv.c $(LUA_DLL) | $(LUA_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/iconv $^ -o $@ $(ICONV_LIBS) $(LUA_LIBS) $(SKYNET_LIBS)
 
-$(LUA_CLIB_PATH)/enet.so : 3rd/lua-enet/enet.c $(LUA_DLL) | $(LUA_CLIB_PATH)
-	$(SHARED_BUILD) -I3rd/enet $^ -o $@  -lenet $(LUA_LIBS) $(SKYNET_LIBS)
-
 $(LUA_CLIB_PATH)/rs232/core.so : 3rd/librs232/src/rs232.c 3rd/librs232/src/rs232_windows.c 3rd/librs232/bindings/lua/luars232.c $(LUA_DLL) | $(RS232_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/librs232/include $^ -o $@  $(LUA_LIBS) $(SKYNET_LIBS) -DRS232_EXPORT
 
@@ -198,14 +184,11 @@ $(LUA_CLIB_PATH)/libmodbus.so : 3rd/lua-libmodbus/lua-libmodbus.c $(LUA_DLL) | $
 $(LUA_CLIB_PATH)/zlib.so : 3rd/lua-zlib/lua_zlib.c $(LUA_DLL) | $(LUA_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/lua-zlib $^ -o $@  -lz  $(LUA_LIBS) $(SKYNET_LIBS)
 
-$(LUA_CLIB_PATH)/lsocket.so : 3rd/lsocket/lsocket.c $(LUA_DLL) | $(LUA_CLIB_PATH)
+$(LUA_CLIB_PATH)/lsocket.so : 3rd/lsocket/lsocket.c 3rd/lsocket/win_compat.c $(COMPAT_LIB) $(LUA_DLL) | $(LUA_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/lsocket $^ -o $@ $(LUA_LIBS) $(SKYNET_LIBS)
 
 $(LUA_CLIB_PATH)/qpack.so : 3rd/lua-qpack/lua_qpack.c 3rd/lua-qpack/qpack/qpack.c $(LUA_DLL) | $(LUA_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/lua-qpack $^ -o $@ $(LUA_LIBS) $(SKYNET_LIBS)
-
-$(LUA_CLIB_PATH)/luevent.so : 3rd/lua-uevent/lua_uevent.c $(LUA_DLL) | $(LUA_CLIB_PATH)
-	$(SHARED_BUILD) -I3rd/lua-uevent $^ -o $@ $(LUA_LIBS) $(SKYNET_LIBS)
 
 LUA_CLIB_MQTT_MOSQ = \
 	lib/actions.c \
@@ -279,6 +262,27 @@ LUA_CLIB_LCURL = \
 
 $(LUA_CLIB_PATH)/lcurl.so : $(addprefix 3rd/curl/,$(LUA_CLIB_LCURL)) $(LUA_DLL) | $(LUA_CLIB_PATH)
 	$(SHARED_BUILD) -L$(TLS_LIB) -I$(TLS_INC) $^ -o $@ -I3rd/curl/src -DPTHREADS -DBUILDING_LIBCURL -lcurl $(LUA_LIBS) $(SKYNET_LIBS)
+
+LUA_CLIB_LCRYPT = \
+	src/aes.c \
+	src/b64.c \
+	src/crc.c \
+	src/des.c \
+	src/dh.c \
+	src/hex.c \
+	src/hmac.c \
+	src/hmac_ex.c \
+	src/lcrypt.c \
+	src/lsys.c \
+	src/rc.c \
+	src/rsa.c \
+	src/sha.c \
+	src/sm.c \
+	src/url.c \
+	src/uuid.c
+
+$(LUA_CLIB_PATH)/lcrypt.so : $(addprefix 3rd/lcrypt/,$(LUA_CLIB_LCRYPT)) $(LUA_DLL) | $(LUA_CLIB_PATH)
+	$(SHARED_BUILD) -L$(TLS_LIB) -I$(TLS_INC) $^ -o $@ -I3rd/lcrypt/src -DPTHREADS -lcrypto $(LUA_LIBS) $(SKYNET_LIBS)
 
 .PHONY: clean cleanall core_libs modules tools
 
