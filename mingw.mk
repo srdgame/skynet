@@ -84,6 +84,17 @@ LUA_EX_CLIB = \
   lcrypt qpack \
   \
 
+ICONV_LIBS :=
+ifeq ($(PLAT),openwrt)
+	ICONV_LIBS := -Bstatic -l:libiconv.a -L$(STAGING_DIR)/usr/lib/libiconv-full-full/lib -I$(STAGING_DIR)/usr/lib/libiconv-full-full/include
+else
+ifeq ($(PLAT),android)
+	ICONV_LIBS := -liconv
+else
+	LUA_EX_CLIB += enet libmodbus
+endif
+endif
+
 LUA_CLIB_SKYNET = \
   lua-skynet.c lua-seri.c \
   lua-socket.c \
@@ -175,11 +186,14 @@ $(LUA_CLIB_PATH)/cjson.so : 3rd/cjson/fpconv.c 3rd/cjson/lua_cjson.c 3rd/cjson/s
 $(LUA_CLIB_PATH)/iconv.so : 3rd/iconv/luaiconv.c $(LUA_DLL) | $(LUA_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/iconv $^ -o $@ $(ICONV_LIBS) $(LUA_LIBS) $(SKYNET_LIBS)
 
+$(LUA_CLIB_PATH)/enet.so : 3rd/lua-enet/enet.c $(LUA_DLL) | $(LUA_CLIB_PATH)
+	$(SHARED_BUILD) -L$(TLS_LIB) -I$(TLS_INC) -I3rd/enet $^ -o $@ -lenet -lwinmm $(LUA_LIBS) $(SKYNET_LIBS)
+
 $(LUA_CLIB_PATH)/rs232/core.so : 3rd/librs232/src/rs232.c 3rd/librs232/src/rs232_windows.c 3rd/librs232/bindings/lua/luars232.c $(LUA_DLL) | $(RS232_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/librs232/include $^ -o $@  $(LUA_LIBS) $(SKYNET_LIBS) -DRS232_EXPORT
 
 $(LUA_CLIB_PATH)/libmodbus.so : 3rd/lua-libmodbus/lua-libmodbus.c $(LUA_DLL) | $(LUA_CLIB_PATH)
-	$(SHARED_BUILD) -I3rd/lua-libmodbus $^ -o $@ -lmodbus $(LUA_LIBS) $(SKYNET_LIBS)
+	$(SHARED_BUILD) -L$(TLS_LIB) -I$(TLS_INC) -I3rd/lua-libmodbus $^ -o $@ -lmodbus $(LUA_LIBS) $(SKYNET_LIBS)
 
 $(LUA_CLIB_PATH)/zlib.so : 3rd/lua-zlib/lua_zlib.c $(LUA_DLL) | $(LUA_CLIB_PATH)
 	$(SHARED_BUILD) -I3rd/lua-zlib $^ -o $@  -lz  $(LUA_LIBS) $(SKYNET_LIBS)
