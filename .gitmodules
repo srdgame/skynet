@@ -30,7 +30,7 @@
 	url = git@github.com:brimworks/lua-zlib.git
 [submodule "3rd/lsocket"]
 	path = 3rd/lsocket
-	url = git@github.com:cloudwu/lsocket.git
+	url = git@github.com:srdgame/lsocket.git
 [submodule "3rd/lcrypt"]
 	path = 3rd/lcrypt
 	url = git@github.com:srdgame/lcrypt.git
