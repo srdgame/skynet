@@ -290,6 +290,12 @@ static int io_pclose (lua_State *L) {
 static int io_popen (lua_State *L) {
   const char *filename = luaL_checkstring(L, 1);
   const char *mode = luaL_optstring(L, 2, "r");
+#if defined(__CYGWIN__) || defined(__MINGW32__)
+  if (filename && mode) {
+    printf("LUA::POPEN : [%s:%s]\n", filename, mode);
+    fflush(stdout);
+  }
+#endif
   LStream *p = newprefile(L);
   luaL_argcheck(L, l_checkmodep(mode), 2, "invalid mode");
   errno = 0;

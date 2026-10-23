@@ -142,6 +142,12 @@
 
 static int os_execute (lua_State *L) {
   const char *cmd = luaL_optstring(L, 1, NULL);
+#if defined(__CYGWIN__) || defined(__MINGW32__)
+  if (cmd) {
+    printf("LUA::EXECUTE : [%s]\n", cmd);
+    fflush(stdout);
+  }
+#endif
   int stat;
   errno = 0;
   stat = l_system(cmd);
