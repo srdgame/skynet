@@ -31,8 +31,8 @@ COMPAT_LIB = $(COMPAT_MINGW_DIR)/libcompat.a
 LUA_DIR = 3rd/lua
 LUA_CFLAGS = -g -O2 -Wall -I. -std=gnu99 -I../../skynet-src
 LUA_STATICLIB := 3rd/lua/liblua.a
-LUA_DLL ?= 3rd/lua/lua54.dll
-LUA_LIBS = -L$(LUA_DIR) -llua54
+LUA_DLL ?= 3rd/lua/lua55.dll
+LUA_LIBS = -L$(LUA_DIR) -llua55
 LUA_INC ?= 3rd/lua
 
 $(LUA_STATICLIB) :
@@ -42,13 +42,13 @@ $(LUA_STATICLIB) :
 
 $(LUA_DLL) : $(LUA_STATICLIB)
 	@echo "Building Lua DLL..."
-	cd $(LUA_DIR) && $(CC) -shared -o lua54.dll onelua.o -Wl,--export-all-symbols,--out-implib,liblua54.a $(SKYNET_LIBS)
+	cd $(LUA_DIR) && $(CC) -shared -o lua55.dll onelua.o -Wl,--export-all-symbols,--out-implib,liblua55.a $(SKYNET_LIBS)
 	@echo "Lua DLL and import library created successfully"
 
 $(LUA_DIR)/lua.exe : $(LUA_DLL) $(LUA_STATICLIB)
 	@echo "Building Lua interpreter..."
 	cd $(LUA_DIR) && $(CC) $(LUA_CFLAGS) -c lua.c -o lua.o
-	cd $(LUA_DIR) && $(CC) $(LUA_CFLAGS) -o lua.exe lua.o -L. -llua54 $(SKYNET_LIBS)
+	cd $(LUA_DIR) && $(CC) $(LUA_CFLAGS) -o lua.exe lua.o -L. -llua55 $(SKYNET_LIBS)
 	cp $(LUA_DLL) $(SKYNET_BUILD_PATH)/
 
 $(LUA_DIR)/luac.exe : $(LUA_DLL) $(LUA_STATICLIB)
@@ -301,7 +301,7 @@ $(LUA_CLIB_PATH)/lcrypt.so : $(addprefix 3rd/lcrypt/,$(LUA_CLIB_LCRYPT)) $(LUA_D
 .PHONY: clean cleanall core_libs modules tools
 
 clean :
-	rm -f $(SKYNET_BUILD_PATH)/*.exe $(SKYNET_BUILD_PATH)/*.dll $(SKYNET_BUILD_PATH)/*.a
+	rm -f $(SKYNET_BUILD_PATH)/skynet.* $(SKYNET_BUILD_PATH)/lua*.dll $(SKYNET_BUILD_PATH)/*.a
 	rm -f $(COMPAT_LIB) $(COMPAT_MINGW_DIR)/*.o
 	rm -f $(CSERVICE_PATH)/*.so $(LUA_CLIB_PATH)/*.so
 	rm -f $(RS232_CLIB_PATH)/*.so
