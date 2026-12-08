@@ -10,6 +10,10 @@ function datacenter.set(...)
 	return skynet.call("DATACENTER", "lua", "UPDATE", ...)
 end
 
+function datacenter.merge(...)
+	return skynet.call("DATACENTER", "lua", "MERGE", ...)
+end
+
 function datacenter.wait(...)
 	return skynet.call("DATACENTER", "lua", "WAIT", ...)
 end

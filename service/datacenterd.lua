@@ -33,6 +33,28 @@ local function update(db, key, value, ...)
 	end
 end
 
+-- Update with shallow merge: the last key of path merges the value table
+-- into the existing table (key-by-key replace), instead of replacing it.
+-- Non-table values (either side) fall back to replace.
+local function merge(db, key, value, ...)
+	if select("#",...) == 0 then
+		local ret = db[key]
+		if type(ret) == "table" and type(value) == "table" then
+			for k, v in pairs(value) do
+				ret[k] = v
+			end
+		else
+			db[key] = value
+		end
+		return ret, value
+	else
+		if db[key] == nil then
+			db[key] = {}
+		end
+		return merge(db[key], value, ...)
+	end
+end
+
 local function wakeup(db, key1, ...)
 	if key1 == nil then
 		return
@@ -59,6 +81,19 @@ end
 
 function command.UPDATE(...)
 	local ret, value = update(database, ...)
+	if ret ~= nil or value == nil then
+		return ret
+	end
+	local q = wakeup(wait_queue, ...)
+	if q then
+		for _, response in ipairs(q) do
+			response(true,value)
+		end
+	end
+end
+
+function command.MERGE(...)
+	local ret, value = merge(database, ...)
 	if ret ~= nil or value == nil then
 		return ret
 	end
